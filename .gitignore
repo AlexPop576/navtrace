@@ -1,0 +1,4 @@
+data/blocks/
+data/reference/
+.venv/
+__pycache__/
