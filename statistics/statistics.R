@@ -6,6 +6,8 @@
 # H1: theta > 0 (track mean contrasts are centred above 0: jammer adds power)
 # Unit of analysis: the track (passes on the same track are near-copies)
 
+library(lme4)
+
 # Step 1: load the data
 getwd()
 passes<-read.csv("results/pass_contrasts.csv")
@@ -36,20 +38,16 @@ dotchart(x, labels = track_means$track, xlab = "contrast (dex)")
 abline(v = 0, lty = 2, col = rgb(1, 0, 1)) # a vertical dashedline at 0 as H_0 
 
 # Step 5: exact one-sided sign-flip test on the track means
-signs <- as.matrix(expand.grid(rep(list(c(-1, 1)), n)))  # all 2^n sign patterns
-dim(signs)
-
-number_of_flips <- nrow(signs)
-flipped_means <- numeric(number_of_flips)
-for (i in 1:number_of_flips) {
-  flipped_means[i] <- mean(signs[i, ] * x)
+number_of_flips <-2^n
+signs <- as.matrix(expand.grid(rep(list(c(-1,1)),n))) 
+flipped_means <- numeric(number_of_flips) 
+for(i in 1:number_of_flips)
+{
+  flipped_means[i] <- mean(signs[i,] *x)
 }
-
 p_value <- mean(flipped_means >= x_bar)
-p_value
-
-hist(flipped_means, breaks = 30, xlab = "mean after flipping signs")
-abline(v = x_bar, col = "red")
+number_of_flips
+p_value 
 
 # Step 6: bootstrap 90% interval for theta (resample the track means)
 set.seed(1)
@@ -76,8 +74,7 @@ for (j in 1:n) {
 eligible <- placebo_n >= 5          # the plan: threshold only with >= 5 values
 above <- eligible & (x > threshold)
 
-control_table <- data.frame(track = tracks, mean = round(x, 3), placebo_n,
-                            threshold = round(threshold, 3), eligible, above)
+control_table <- data.frame(track = tracks, mean = round(x, 3), placebo_n, threshold = round(threshold, 3), eligible, above)
 control_table
 n_above <- sum(above)
 n_above
@@ -95,3 +92,21 @@ if (positive) {
   verdict <- "INCONCLUSIVE"
 }
 verdict
+
+#step 9: the mixed model
+
+passes_ok$direction <- substr(passes_ok$track, 4, 4)
+
+model <- lmer(contrast ~ 1 + direction + (1 | track), data = passes_ok)
+summary(model)
+confint(model)
+
+#step 10: land vs sea passes
+
+land_sea <-aggregate(cbind(contrast_land, contrast_sea) ~ track, data = passes_ok, FUN = mean) 
+land_sea$diff <- land_sea$contrast_land - land_sea$contrast_sea
+land_sea
+
+plot(land_sea$contrast_land, land_sea$contrast_sea, xlab = "land contrast (dex)", ylab = "sea contrast (dex)")
+abline(a = 0, b = 1, lty = 2)
+text(land_sea$contrast_land, land_sea$contrast_sea, land_sea$track, pos = 3)
