@@ -2,7 +2,7 @@
 
 STATUS: DRAFT
 
-(Change the line above to `STATUS: FROZEN` and commit this file before any main pass is downloaded or analysed. `navtrace_control_areas.py` refuses main passes until then. After freezing, any change goes in a dated "Deviations" section at the bottom, never by editing the text.)
+(Change the line above to `STATUS: FROZEN`, commit this file and tag the commit `prereg-frozen` before any main pass is analysed. Main-window block files may be downloaded before freezing, because downloading does not depend on any rule in this document, but no contrast, excess or other statistic of a main pass is computed or looked at until the file is frozen. The notebook refuses to analyse main passes until then. After freezing, any change goes in a dated "Deviations" section at the bottom, never by editing the text.)
 
 Drafted 16 Nov 2026. Team Astralis: Alex Pop, Alexandra Morar.
 
@@ -51,20 +51,22 @@ Drafted 16 Nov 2026. Team Astralis: Alex Pop, Alexandra Morar.
 
 ## 5. Unit of analysis and primary test
 
-- Passes on one track are near-copies (pilot: within-track SD 0.08 dex, between-track SD 0.43 dex). **The unit is the track.** `C_track` = mean of `C` over the included main passes of that track.
-- Test: exact one-sided sign-flip permutation test of mean(`C_track`) > 0 over the tracks (8 tracks → 256 sign patterns, smallest possible p = 0.0039). α = 0.05.
-- Reported with it: mean and median of `C_track`, a 90% bootstrap interval over tracks (10 000 resamples of tracks), and every `C_track`.
+- Passes on one track are near-copies (pilot: pooled within-track SD 0.059 dex, largest single track 0.088 dex for 100A; between-track SD 0.43 dex). **The unit is the track.** `C_track` = mean of `C` over the included main passes of that track.
+- Test: exact one-sided sign-flip permutation test of mean(`C_track`) > 0 over the tracks (8 tracks → 256 sign patterns, smallest possible p = 0.0039; 7 tracks → 128, smallest p = 0.0078). α = 0.05.
+- Reported with it: mean and median of `C_track`, a 90% bootstrap interval over tracks (10 000 resamples of tracks, percentile interval, random seed 1, i.e. `set.seed(1)` in R), and every `C_track`.
 
 ## 6. Decision rules
 
 **Positive** – all three hold:
 1. sign-flip p < 0.05;
 2. median `C_track` ≥ 0.20 dex;
-3. on at least 6 tracks, `C_track` is larger than the 95th percentile of |placebo contrast| of that track (tracks with fewer than 5 placebo tiles do not count for or against).
+3. on at least 6 tracks, `C_track` is larger than the 95th percentile of |placebo contrast| of that track (linear interpolation: R `quantile` type 7, the numpy default) (tracks with fewer than 5 placebo tiles do not count for or against).
 
 **Null** – the 90% interval for mean `C_track` lies inside ±0.10 dex, or fewer than 3 tracks beat their placebo percentile.
 
 **Inconclusive** – anything else, or fewer than 6 tracks with usable data.
+
+**Order.** The verdict is checked in this order: fewer than 6 tracks with usable data → Inconclusive; then Positive; then Null; otherwise Inconclusive. A track has **usable data** when at least one of its main passes is included (pass-inclusion rules 1–6) and has a primary contrast `C`.
 
 ## 6a. Decisions fixed before freezing (7 Dec 2026)
 
@@ -73,9 +75,11 @@ Taken after a pilot threshold-sensitivity check and an archive count of main-win
 1. **Minimum placebo tiles per track stays at 5** (rule 6.3). Reason: by file names, every track has between 10 and 44 mode-2005 control frames in the main window (008D 10, 028A 20, 051D 40, 080D 40, 100A 40, 129A 44, 152D 22, 172A 22), and in the pilot almost every control frame gave one tile. The rule is therefore not expected to bind. The pilot showed that 4 versus 5 changes the pilot verdict; that is not the reason for keeping 5.
 2. **Null rule unchanged:** 90% interval inside ±0.10 dex, or fewer than 3 tracks beat their placebo percentile.
 3. **Track 008 is not given a lower threshold.** Its passes are included or excluded only by pass-inclusion rule 5 and block-exclusion rule 4, as for every other track. In the pilot it had no usable near zone. If no main pass of track 008 qualifies, the analysis has 7 tracks (128 sign patterns, smallest p = 0.0078), and rule 6.3 still needs 6 tracks.
-4. **Main window size:** the archive now holds 84 main passes (57 P05023, 27 P05036, in the collections `NISAR_L1_RSLC_PROVISIONAL_V1` and `NISAR_L1_RSLC_V1`). All are used under pass-inclusion rules 1–6. P05023 versus P05036 stays a secondary analysis (7.6).
+4. **Main window size:** the archive now holds 84 main passes (57 P05023, 27 P05036, in the collections `NISAR_L1_RSLC_PROVISIONAL_V1` and `NISAR_L1_RSLC_V1`). All are used under pass-inclusion rules 1–6. By file names no pass exists in both versions, so no pass is counted twice. P05023 versus P05036 stays a secondary analysis (7.6).
 5. **Pilot input file:** `results/pass_contrasts.csv` (columns `pass_id, track, contrast, contrast_land, contrast_sea, near_blocks_A, placebo_count, placebo_values`) reproduces `control_area_results.csv` to within 0.0001 dex and is the agreed input format. The main run uses the same columns plus `version` and `contrast_HV`.
 6. **Maps:** region-level maps with cells of at least 1° latitude × 2° longitude (about 110 × 120 km) may be shown as visual overviews. They never enter the verdict and never show emitter positions.
+
+7. **Downloading before freezing.** Main-window block files may be downloaded on 7 Dec 2026, before freezing, so that the run is ready. They are not analysed or inspected until this file is FROZEN.
 
 ## 7. Secondary analyses (reported as secondary, no correction, never used to change the verdict)
 
@@ -83,11 +87,12 @@ Taken after a pilot threshold-sensitivity check and an archive count of main-win
 2. Land-only and sea-only `C`.
 3. Distance profile: `E` in rings 0–50, 50–100, 100–150, 150–200, 200–250, 250–300, 300–350 km; Spearman correlation of `E` with ring distance, per track.
 4. Ascending versus descending tracks (confounded with time of day; descriptive only).
-5. Within-track association between `C` and the ADS-B low-quality share (300 km ring), Spearman on track-centred values.
-6. P05023 versus P05036 within track.
+5. Within-track association between `C` and the ADS-B low-quality share (300 km ring), Spearman on track-centred values. Passes without ADS-B data (the file ends on 5 Nov 2026), or with no aircraft in the 300 km ring, are left out of 7.5.
+6. P05023 versus P05036 within track. The two versions never cover the same pass (P05023: 16 Jul – 21 Oct 2026, 57 passes; P05036: 21 Oct – 30 Nov 2026, 27 passes), so this compares earlier with later passes of the same track. Version and date are confounded; descriptive only.
 7. The old metric: the same contrast on `interferenceSignalRatio`. Expected to be zero or negative.
 8. Sensitivity: near zone 75 km and 150 km; reference zone 250–400 km; excluding track 008; excluding SHSH passes; excluding control frames whose ADS-B low-quality share within 150 km of the frame exceeds 0.05.
 9. Mixed model `C ~ 1 + direction + (1 | track)` on passes, as a check on the track-mean analysis.
+10. Threshold sensitivity: verdict recomputed with the control percentile at 90 and 99, the median rule at 0.15 and 0.25 dex, and the minimum number of placebo tiles at 4, one at a time and in all combinations.
 
 ## 8. What will and will not be claimed
 
