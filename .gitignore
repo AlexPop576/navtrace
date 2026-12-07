@@ -2,3 +2,4 @@ data/blocks/
 data/reference/
 .venv/
 __pycache__/
+.vscode/
