@@ -84,13 +84,18 @@ x_median <- median(x)
 positive <- (p_value < 0.05) & (x_median >= 0.20) & (n_above >= 6)
 null_result <- (ci_90[1] >= -0.10 & ci_90[2] <= 0.10) | (n_above < 3)
 
-if (positive) {
+enough_tracks <- n >= 6   # prereg 6: fewer than 6 tracks with usable data -> INCONCLUSIVE
+
+if (!enough_tracks) {
+  verdict <- "INCONCLUSIVE"
+} else if (positive) {
   verdict <- "POSITIVE"
 } else if (null_result) {
   verdict <- "NULL"
 } else {
   verdict <- "INCONCLUSIVE"
 }
+verdict
 verdict
 
 #step 9: the mixed model

@@ -27,7 +27,9 @@ verdict_for <- function(pct = 0.95, min_n = 5, median_rule = 0.20) {
   positive <- (p_value < 0.05) & (x_median >= median_rule) & (n_above >= 6)
   null_result <- (ci_90[1] >= -0.10 & ci_90[2] <= 0.10) | (n_above < 3)
 
-  if (positive) {
+   if (n < 6) {
+    v <- "INCONCLUSIVE"
+  } else if (positive) {
     v <- "POSITIVE"
   } else if (null_result) {
     v <- "NULL"
