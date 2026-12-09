@@ -1,6 +1,6 @@
 # NAVTRACE pre-registration
 
-STATUS: DRAFT
+STATUS: FROZEN
 
 (Change the line above to `STATUS: FROZEN`, commit this file and tag the commit `prereg-frozen` before any main pass is analysed. Main-window block files may be downloaded before freezing, because downloading does not depend on any rule in this document, but no contrast, excess or other statistic of a main pass is computed or looked at until the file is frozen. The notebook refuses to analyse main passes until then. After freezing, any change goes in a dated "Deviations" section at the bottom, never by editing the text.)
 
