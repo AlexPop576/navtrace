@@ -3,3 +3,5 @@ data/reference/
 .venv/
 __pycache__/
 .vscode/
+data/blocks_main/
+CONTEXT_FOR_NEW_CHAT.md
