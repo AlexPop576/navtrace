@@ -10,7 +10,7 @@ library(lme4)
 
 # Step 1: load the data
 getwd()
-passes<-read.csv("results/pass_contrasts.csv")
+passes<-read.csv("results/main_pass_contrasts.csv")
 head(passes)
 str(passes)
 # Step 2: drop passes with no contrast (008D: no near-zone blocks)
@@ -115,3 +115,12 @@ land_sea
 plot(land_sea$contrast_land, land_sea$contrast_sea, xlab = "land contrast (dex)", ylab = "sea contrast (dex)")
 abline(a = 0, b = 1, lty = 2)
 text(land_sea$contrast_land, land_sea$contrast_sea, land_sea$track, pos = 3)
+
+# Step 11: one-sample t-test on the track means (comparison with the sign-flip; prereg Deviation 1)
+qqnorm(x)
+qqline(x)
+shapiro.test(x)
+t_result <- t.test(x, mu = 0, alternative = "greater")
+t_result
+t_ci_90 <- t.test(x, mu = 0, conf.level = 0.90)$conf.int
+t_ci_90

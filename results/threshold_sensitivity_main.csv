@@ -1,0 +1,7 @@
+"pct","min_n","median_rule","min_above","n_eligible","n_above","verdict","flips"
+0.95,5,0.2,6,7,5,"INCONCLUSIVE",FALSE
+0.9,5,0.2,6,7,5,"INCONCLUSIVE",FALSE
+0.99,5,0.2,6,7,5,"INCONCLUSIVE",FALSE
+0.95,4,0.2,6,7,5,"INCONCLUSIVE",FALSE
+0.95,5,0.15,6,7,5,"INCONCLUSIVE",FALSE
+0.95,5,0.25,6,7,5,"INCONCLUSIVE",FALSE
