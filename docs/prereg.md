@@ -101,4 +101,9 @@ Taken after a pilot threshold-sensitivity check and an archive count of main-win
 
 ## Deviations
 
-(none)
+**1. 10 Dec 2026, after the main-run results.** The pre-registered analysis (frozen 9 Dec 2026, tag `prereg-frozen`) was run on the main window: 7 tracks with usable data (track 008 had no usable near zone), sign-flip p = 1/128, median `C_track` 0.632 dex, 5 of 7 tracks above their placebo percentile. Rule 6.3 requires 6, so the pre-registered verdict is **INCONCLUSIVE**. That verdict stands and is reported as the primary result.
+
+After seeing this result we added two analyses, which are reported next to the pre-registered verdict and are labelled as decided after the results:
+
+- **Verdict with at least 5 tracks above control** (rule 6.3 with 5 instead of 6; all other rules unchanged). Reason: rule 6.3 was written for 8 tracks (6 of 8 = 75%); with 7 usable tracks it requires 86%. Against chance the two thresholds are equivalent: if no track had a real excess, each would beat its own 95th percentile with probability about 0.05, and at least 5 of 7 would occur with probability about 6 × 10⁻⁶ (at least 6 of 7: about 1 × 10⁻⁷). The change affects how widespread the excess must be, not the protection against chance, which the sign-flip test provides.
+- **One-sample one-sided t-test** on the track means, as a comparison with the sign-flip test (assumes normally distributed track means).
